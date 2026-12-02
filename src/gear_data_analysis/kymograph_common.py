@@ -208,3 +208,23 @@ def run_kymograph_analysis(
         "svg_paths": saved_svg_paths,
         "csv_path": csv_save_path,
     }
+
+
+def save_kymograph_overlay(membrane, minc, time_interval, boundaries_s, output_svg):
+    """Overlay normalized MinC on the membrane kymograph in manuscript coordinates."""
+    if membrane.shape != minc.shape:
+        raise ValueError("The two kymograph channels must have the same frame and position grid.")
+    height, n_frames = membrane.shape
+    duration = (n_frames - 1) * time_interval
+    extent = [0, duration, 0, height]
+    with plt.rc_context({"svg.fonttype": "none", "font.family": "DejaVu Sans"}):
+        fig, ax = plt.subplots(figsize=(6.4, 2.1), layout="constrained")
+        for data, cmap in ((membrane, "Purples"), (minc, REDS_TRANSPARENT)):
+            ax.imshow(data, cmap=cmap, aspect="auto", interpolation="none",
+                      vmin=0, vmax=1, origin="lower", extent=extent)
+        for boundary in boundaries_s:
+            ax.axvline(boundary, color="black", linestyle="--", linewidth=0.8)
+        ax.set_yticks([0, height / 2, height], ["Pole 1", "Equator", "Pole 2"])
+        ax.set_xlabel("Time (sec)")
+        fig.savefig(output_svg, format="svg")
+        plt.close(fig)

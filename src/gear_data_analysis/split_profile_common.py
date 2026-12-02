@@ -17,14 +17,8 @@ from .straightener_common import (
 
 
 DEFAULT_NUM_BINS = 20
-FIG5G_MINUS_KEY = "Fig5g_minus"
-FIG5G_PLUS_KEY = "Fig5g_plus"
-FIGS8D_MINUS_KEY = "FigS8d_minus"
-FIGS8D_PLUS_KEY = "FigS8d_plus"
-FIGS9A_KEY = "FigS9a"
-FIGS9B_KEY = "FigS9b"
-FIGS12C_KEY = "FigS12c"
-FIGS12D_KEY = "FigS12d"
+FIG5I_MINUS_KEY = "Fig5i_minus"
+FIG5I_PLUS_KEY = "Fig5i_plus"
 
 
 @dataclass(frozen=True)
@@ -269,8 +263,7 @@ def run_folded_split_profile_figure(
 ) -> tuple[SplitProfileResult, ...]:
     """Run the folded split-profile workflow and merge intermediate CSVs.
 
-    This intentionally uses the legacy folded definition from
-    ``analyze_split_profile_stack``: left and right halves are converted to
+    Left and right halves are converted to
     distance-from-equator profiles and treated as separate half-profiles.
     """
     results: list[SplitProfileResult] = []
@@ -329,88 +322,22 @@ def _build_folded_dataset(
     }
 
 
-def _fig5g_datasets(output_dir: Path) -> list[dict[str, object]]:
+def _fig5i_datasets(output_dir: Path) -> list[dict[str, object]]:
     return [
         _build_folded_dataset(
             output_dir,
-            source_key=FIG5G_MINUS_KEY,
+            source_key=FIG5I_MINUS_KEY,
             stack_key="c2_FtsZ",
             plot_title="- MinCDE",
-            figure_stem="Fig5g_minus",
+            figure_stem="Fig5i_minus",
             render_plot=False,
         ),
         _build_folded_dataset(
             output_dir,
-            source_key=FIG5G_PLUS_KEY,
+            source_key=FIG5I_PLUS_KEY,
             stack_key="c2_FtsZ",
             plot_title="+ MinCDE",
-            figure_stem="Fig5g_plus",
-            render_plot=False,
-        ),
-    ]
-
-
-def _figs8d_datasets(output_dir: Path) -> list[dict[str, object]]:
-    return [
-        _build_folded_dataset(
-            output_dir,
-            source_key=FIGS8D_MINUS_KEY,
-            stack_key="c2_FtsZ",
-            plot_title="- MinCDE",
-            figure_stem="FigS8d_minus",
-        ),
-        _build_folded_dataset(
-            output_dir,
-            source_key=FIGS8D_PLUS_KEY,
-            stack_key="c2_FtsZ",
-            plot_title="+ MinCDE",
-            figure_stem="FigS8d_plus",
-        ),
-    ]
-
-
-def _figs9a_datasets(output_dir: Path) -> list[dict[str, object]]:
-    return [
-        _build_folded_dataset(
-            output_dir,
-            source_key=FIGS9A_KEY,
-            stack_key="c2_FtsZ",
-            plot_title=None,
-            condition_label="- MinC",
-            figure_stem="FigS9a",
-        )
-    ]
-
-
-def _figs9b_datasets(output_dir: Path) -> list[dict[str, object]]:
-    return [
-        _build_folded_dataset(
-            output_dir,
-            source_key=FIGS9B_KEY,
-            stack_key="c3_FtsZ",
-            plot_title=None,
-            condition_label="- MinDE",
-            figure_stem="FigS9b",
-        )
-    ]
-
-
-def _figs12e_datasets(output_dir: Path) -> list[dict[str, object]]:
-    return [
-        _build_folded_dataset(
-            output_dir,
-            source_key=FIGS12C_KEY,
-            stack_key="c2_FtsZ",
-            plot_title="-MinC",
-            figure_stem="FigS12c_folded",
-            render_plot=False,
-        ),
-        _build_folded_dataset(
-            output_dir,
-            source_key=FIGS12D_KEY,
-            stack_key="c3_FtsZ",
-            plot_title="-MinDE",
-            figure_stem="FigS12d_folded",
+            figure_stem="Fig5i_plus",
             render_plot=False,
         ),
     ]
@@ -423,147 +350,6 @@ def _split_profile_frame_columns(df: pd.DataFrame) -> list[str]:
         if str(column).startswith("frame_")
         and (str(column).endswith("_left") or str(column).endswith("_right"))
     ]
-
-
-def build_folded_profile_se_audit_table(
-    datasets: list[dict[str, object]],
-    output_csv_path: Path | None = None,
-    *,
-    num_bins: int = DEFAULT_NUM_BINS,
-) -> pd.DataFrame:
-    audit_tables: list[pd.DataFrame] = []
-    for dataset in datasets:
-        profile_table, frame_count = calculate_folded_half_profile_table(
-            dataset["input_source"],
-            num_bins=int(dataset.get("num_bins", num_bins)),
-            normalize_intensity=True,
-        )
-        condition_key = str(dataset["source_key"])
-        condition_label = str(dataset["plot_title"])
-
-        summary_records = []
-        for distance_from_center, distance_df in profile_table.groupby(
-            "distance_from_center", sort=True
-        ):
-            raw_values = distance_df["raw_intensity"]
-            normalized_values = distance_df["normalized_intensity"]
-            n_half_profiles = int(normalized_values.count())
-            normalized_mean = float(normalized_values.mean())
-            normalized_sd = float(normalized_values.std(ddof=1))
-            normalized_se = float(_standard_error(normalized_values))
-            raw_mean = float(raw_values.mean())
-            raw_sd = float(raw_values.std(ddof=1))
-            raw_se = float(_standard_error(raw_values))
-            summary_records.append(
-                {
-                    "condition_key": condition_key,
-                    "condition_label": condition_label,
-                    "distance_from_center": float(distance_from_center),
-                    "n_frames": int(frame_count),
-                    "n_half_profiles": n_half_profiles,
-                    "normalized_mean": normalized_mean,
-                    "normalized_sd": normalized_sd,
-                    "normalized_se": normalized_se,
-                    "normalized_mean_minus_se": max(normalized_mean - normalized_se, 0.0),
-                    "normalized_mean_plus_se": normalized_mean + normalized_se,
-                    "normalized_min": float(normalized_values.min()),
-                    "normalized_q25": float(normalized_values.quantile(0.25)),
-                    "normalized_median": float(normalized_values.median()),
-                    "normalized_q75": float(normalized_values.quantile(0.75)),
-                    "normalized_max": float(normalized_values.max()),
-                    "normalized_count_gt_0_5": int((normalized_values > 0.5).sum()),
-                    "normalized_count_gt_0_8": int((normalized_values > 0.8).sum()),
-                    "normalized_count_eq_1": int(np.isclose(normalized_values, 1.0).sum()),
-                    "raw_mean": raw_mean,
-                    "raw_sd": raw_sd,
-                    "raw_se": raw_se,
-                    "raw_min": float(raw_values.min()),
-                    "raw_median": float(raw_values.median()),
-                    "raw_max": float(raw_values.max()),
-                }
-            )
-
-        summary_table = pd.DataFrame.from_records(summary_records).set_index(
-            "distance_from_center"
-        )
-        raw_wide = profile_table.pivot(
-            index="distance_from_center",
-            columns="profile_name",
-            values="raw_intensity",
-        ).add_prefix("raw_")
-        normalized_wide = profile_table.pivot(
-            index="distance_from_center",
-            columns="profile_name",
-            values="normalized_intensity",
-        ).add_prefix("normalized_")
-        audit_table = (
-            summary_table.join(raw_wide)
-            .join(normalized_wide)
-            .reset_index()
-            .sort_values(["condition_key", "distance_from_center"])
-        )
-        audit_tables.append(audit_table)
-
-    combined = pd.concat(audit_tables, ignore_index=True, sort=False)
-    if output_csv_path is not None:
-        output_csv_path = Path(output_csv_path)
-        output_csv_path.parent.mkdir(parents=True, exist_ok=True)
-        combined.to_csv(output_csv_path, index=False)
-        print(f"SE audit table saved to: {output_csv_path}")
-    return combined
-
-
-def build_fig5g_se_audit_table(fig_dir: Path) -> pd.DataFrame:
-    output_dir = Path(fig_dir) / "02_Fig5g_plot_output"
-    return build_folded_profile_se_audit_table(
-        _fig5g_datasets(output_dir),
-        output_dir / "Fig5g_SE_audit_table.csv",
-    )
-
-
-def build_figs8d_se_audit_table(fig_dir: Path) -> pd.DataFrame:
-    output_dir = Path(fig_dir) / "02_FigS8d_plot_output"
-    return build_folded_profile_se_audit_table(
-        _figs8d_datasets(output_dir),
-        output_dir / "FigS8d_SE_audit_table.csv",
-    )
-
-
-def build_figs9a_se_audit_table(fig_dir: Path) -> pd.DataFrame:
-    output_dir = Path(fig_dir) / "02_FigS9a_plot_output"
-    return build_folded_profile_se_audit_table(
-        _figs9a_datasets(output_dir),
-        output_dir / "FigS9a_SE_audit_table.csv",
-    )
-
-
-def build_figs9b_se_audit_table(fig_dir: Path) -> pd.DataFrame:
-    output_dir = Path(fig_dir) / "02_FigS9b_plot_output"
-    return build_folded_profile_se_audit_table(
-        _figs9b_datasets(output_dir),
-        output_dir / "FigS9b_SE_audit_table.csv",
-    )
-
-
-def build_figs12e_se_audit_table(fig_dir: Path) -> pd.DataFrame:
-    output_dir = Path(fig_dir) / "02_FigS12cde_plot_output"
-    return build_folded_profile_se_audit_table(
-        _figs12e_datasets(output_dir),
-        output_dir / "FigS12e_SE_audit_table.csv",
-    )
-
-
-def build_figs9a_figs9b_se_audit_table(repo_root: Path) -> pd.DataFrame:
-    repo_root = Path(repo_root)
-    figs9a_output_dir = repo_root / "FigS9a/02_FigS9a_plot_output"
-    figs9b_output_dir = repo_root / "FigS9b/02_FigS9b_plot_output"
-    return build_folded_profile_se_audit_table(
-        [
-            *_figs9a_datasets(figs9a_output_dir),
-            *_figs9b_datasets(figs9b_output_dir),
-        ],
-        figs9a_output_dir / "FigS9a_FigS9b_SE_audit_table.csv",
-    )
 
 
 def _load_folded_profile_source(source) -> pd.DataFrame:
@@ -638,6 +424,8 @@ def render_merged_folded_profiles(
     title: str | None = "Merged folded intensity profiles",
     colors: dict[str, str] | None = None,
     spread: str = "se",
+    ylabel: str = "Peak-normalized intensity",
+    legend_labels: dict[str, str] | None = None,
 ) -> Path:
     spread = spread.lower()
     if spread not in {"se", "sd"}:
@@ -686,13 +474,13 @@ def render_merged_folded_profiles(
                 mean,
                 color=color,
                 linewidth=2.8,
-                label=f"{summary['label']} mean & {spread_label}",
+                label=(legend_labels or {}).get(condition_key, f"{summary['label']} mean & {spread_label}"),
             )
 
         _style_merged_folded_axis(ax)
         ax.set_ylim(0.0, max(1.05, max_upper * 1.05))
         ax.set_xlabel("Normalized distance from equator", fontsize=14)
-        ax.set_ylabel("Peak-normalized intensity", fontsize=14)
+        ax.set_ylabel(ylabel, fontsize=14)
         if title:
             ax.set_title(title, fontsize=16, pad=10)
         ax.legend(loc="upper right", fontsize=12)
@@ -704,129 +492,18 @@ def render_merged_folded_profiles(
     return output_svg_path
 
 
-def run_fig5g_figure(fig_dir: Path) -> tuple[SplitProfileResult, ...]:
-    output_dir = Path(fig_dir) / "02_Fig5g_plot_output"
+def run_fig5i_figure(fig_dir: Path) -> tuple[SplitProfileResult, ...]:
+    output_dir = Path(fig_dir) / "02_Fig5i_plot_output"
     output_dir.mkdir(parents=True, exist_ok=True)
-    for stale_svg in (
-        output_dir / "Fig5g_minus.svg",
-        output_dir / "Fig5g_plus.svg",
-        output_dir / "Fig5g_merged_profiles_SD.svg",
-    ):
-        stale_svg.unlink(missing_ok=True)
-    datasets = _fig5g_datasets(output_dir)
-    combined_csv_path = output_dir / "Fig5g.csv"
+    datasets = _fig5i_datasets(output_dir)
+    combined_csv_path = output_dir / "Fig5i.csv"
     results = run_folded_split_profile_figure(datasets, combined_csv_path)
     render_merged_folded_profiles(
         [combined_csv_path],
-        output_dir / "Fig5g_merged_profiles.svg",
-        condition_order=(FIG5G_MINUS_KEY, FIG5G_PLUS_KEY),
+        output_dir / "Fig5i.svg",
+        condition_order=(FIG5I_MINUS_KEY, FIG5I_PLUS_KEY),
         title=None,
+        ylabel="Normalized intensity",
+        legend_labels={FIG5I_MINUS_KEY: "− MinCDE mean ± SEM", FIG5I_PLUS_KEY: "+ MinCDE mean ± SEM"},
     )
     return results
-
-
-def run_figs12e_figure(fig_dir: Path) -> tuple[SplitProfileResult, ...]:
-    """Render only the merged folded -MinC/-MinDE profile as FigS12e."""
-    output_dir = Path(fig_dir) / "02_FigS12cde_plot_output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    for stale_svg in (
-        output_dir / "FigS12c_folded.svg",
-        output_dir / "FigS12d_folded.svg",
-        output_dir / "FigS12e_SD.svg",
-    ):
-        stale_svg.unlink(missing_ok=True)
-
-    datasets = _figs12e_datasets(output_dir)
-    combined_csv_path = output_dir / "FigS12e.csv"
-    results = run_folded_split_profile_figure(datasets, combined_csv_path)
-    render_merged_folded_profiles(
-        [combined_csv_path],
-        output_dir / "FigS12e.svg",
-        condition_order=(FIGS12C_KEY, FIGS12D_KEY),
-        title=None,
-        colors={FIGS12C_KEY: "#1f77b4", FIGS12D_KEY: "#ff7f0e"},
-    )
-    return results
-
-
-def run_figs8d_figure(fig_dir: Path) -> tuple[SplitProfileResult, ...]:
-    output_dir = Path(fig_dir) / "02_FigS8d_plot_output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    datasets = _figs8d_datasets(output_dir)
-    combined_csv_path = output_dir / "FigS8d.csv"
-    results = run_folded_split_profile_figure(datasets, combined_csv_path)
-    render_merged_folded_profiles(
-        [combined_csv_path],
-        output_dir / "FigS8d_merged_profiles.svg",
-        condition_order=(FIGS8D_MINUS_KEY, FIGS8D_PLUS_KEY),
-        title="Merged folded intensity profiles",
-    )
-    return results
-
-
-def run_figs9a_figure(fig_dir: Path) -> tuple[SplitProfileResult, ...]:
-    output_dir = Path(fig_dir) / "02_FigS9a_plot_output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    dataset = _figs9a_datasets(output_dir)[0]
-    return (
-        analyze_split_profile_stack(
-            input_source=dataset["input_source"],
-            output_svg_file=dataset["output_svg_file"],
-            output_csv_file=output_dir / "FigS9a.csv",
-            num_bins=int(dataset.get("num_bins", DEFAULT_NUM_BINS)),
-            normalize_intensity=bool(dataset.get("normalize_intensity", True)),
-            plot_title=dataset["plot_title"],
-            source_key=dataset["source_key"],
-            condition_label=dataset["condition_label"],
-        ),
-    )
-
-
-def run_figs9b_figure(fig_dir: Path) -> tuple[SplitProfileResult, ...]:
-    output_dir = Path(fig_dir) / "02_FigS9b_plot_output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    dataset = _figs9b_datasets(output_dir)[0]
-    return (
-        analyze_split_profile_stack(
-            input_source=dataset["input_source"],
-            output_svg_file=dataset["output_svg_file"],
-            output_csv_file=output_dir / "FigS9b.csv",
-            num_bins=int(dataset.get("num_bins", DEFAULT_NUM_BINS)),
-            normalize_intensity=bool(dataset.get("normalize_intensity", True)),
-            plot_title=dataset["plot_title"],
-            source_key=dataset["source_key"],
-            condition_label=dataset["condition_label"],
-        ),
-    )
-
-
-def render_figs9a_figs9b_merged_profiles(repo_root: Path) -> Path:
-    repo_root = Path(repo_root)
-    figs9a_csv = repo_root / "FigS9a/02_FigS9a_plot_output/FigS9a.csv"
-    figs9b_csv = repo_root / "FigS9b/02_FigS9b_plot_output/FigS9b.csv"
-    output_path = (
-        repo_root
-        / "FigS9a/02_FigS9a_plot_output/FigS9a_FigS9b_merged_profiles.svg"
-    )
-    return render_merged_folded_profiles(
-        [
-            {
-                "path": figs9a_csv,
-                "metadata": {
-                    "condition_key": FIGS9A_KEY,
-                    "condition_label": "- MinC",
-                },
-            },
-            {
-                "path": figs9b_csv,
-                "metadata": {
-                    "condition_key": FIGS9B_KEY,
-                    "condition_label": "- MinDE",
-                },
-            },
-        ],
-        output_path,
-        condition_order=(FIGS9A_KEY, FIGS9B_KEY),
-        title="Merged folded intensity profiles",
-        colors={FIGS9A_KEY: "#1f77b4", FIGS9B_KEY: "#ff7f0e"},
-    )

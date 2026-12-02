@@ -1,0 +1,7 @@
+panel,condition,recording,reporter,clock,last_min
+EDFig5c,Puromycin,puromysin-fullfrap-3,MreB,recorded_minutes,50
+EDFig5d,Puromycin,puromysin-fullfrap-2,MreB,recorded_minutes,55
+EDFig5e,Puromycin,puromysin-fullfrap-1,MreB,recorded_minutes,50
+EDFig5f,Purified protein,full-frap_250121,Purified mBaojin,frame_number,55
+EDFig5g,Purified protein,Experiment-6615,Purified mBaojin,ordered_frames,55
+EDFig5h,Purified protein,Experiment-6627,Purified mBaojin,ordered_frames,55

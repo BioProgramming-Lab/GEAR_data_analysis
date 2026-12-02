@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import signal, stats
 
+from .oscillation_intensity import plot_intensity_period
 from .kymograph_common import (
     align_projections_to_center,
     calculate_projections,
@@ -25,93 +26,29 @@ from .straightener_common import (
 
 MIN_PERIOD_SECONDS = 90.0
 PEAK_PERIOD_CUTOFF_MULTIPLIER = 2.0
-SCALE_BAR_LENGTH_UM = 2.0
+# Pixel size and frame interval of every recording, read from its raw czi
+# (see the calibration notebook in EDFig7/calibration). The published version used the LabelMe
+# scale-bar line (1-2 px short of the 2 um bar) and nominal intervals (14.675 s for sample 09).
+CZI_CALIBRATION_FILE = "EDFig7_czi_calibration.csv"
 
 
 @dataclass(frozen=True)
-class FigS10DatasetConfig:
+class EDFig7DatasetConfig:
     sample_id: str
     source_group: str
     kymograph_panel: str
     fft_panel: str
-    raw_subdir: str
-    frame_interval_s: float
-    expected_c1_frames: int
-    expected_c2_frames: int
-    expected_c3_frames: int
-    expected_analysis_frames: int
-    expected_length_um: float
-    scale_reference_index: int
-    start_preference: str = "right"
+    analysis_frame_start: int
+    analysis_frame_end: int
 
 
 @dataclass(frozen=True)
-class FigS10Result:
+class EDFig7Result:
     output_dir: Path
     csv_path: Path
     svg_paths: tuple[Path, ...]
     sample_summary: pd.DataFrame
     regression_summary: pd.DataFrame
-
-
-FIGS10_DATASETS = (
-    FigS10DatasetConfig(
-        sample_id="sample_01",
-        source_group="oscillation-1",
-        kymograph_panel="FigS10a",
-        fft_panel="FigS10e",
-        raw_subdir="sample_01",
-        frame_interval_s=30.0,
-        expected_c1_frames=57,
-        expected_c2_frames=57,
-        expected_c3_frames=57,
-        expected_analysis_frames=57,
-        expected_length_um=3.01715272673,
-        scale_reference_index=1,
-    ),
-    FigS10DatasetConfig(
-        sample_id="sample_02",
-        source_group="oscillation-2",
-        kymograph_panel="FigS10b",
-        fft_panel="FigS10f",
-        raw_subdir="sample_02",
-        frame_interval_s=30.0,
-        expected_c1_frames=74,
-        expected_c2_frames=74,
-        expected_c3_frames=74,
-        expected_analysis_frames=74,
-        expected_length_um=6.5239986032,
-        scale_reference_index=2,
-    ),
-    FigS10DatasetConfig(
-        sample_id="sample_04",
-        source_group="oscillation-4",
-        kymograph_panel="FigS10c",
-        fft_panel="FigS10g",
-        raw_subdir="sample_04",
-        frame_interval_s=30.0,
-        expected_c1_frames=62,
-        expected_c2_frames=62,
-        expected_c3_frames=62,
-        expected_analysis_frames=62,
-        expected_length_um=5.35629224325,
-        scale_reference_index=4,
-    ),
-    FigS10DatasetConfig(
-        sample_id="sample_06",
-        source_group="oscillation-6",
-        kymograph_panel="FigS10d",
-        fft_panel="FigS10h",
-        raw_subdir="sample_06",
-        frame_interval_s=15.0,
-        expected_c1_frames=149,
-        expected_c2_frames=149,
-        expected_c3_frames=134,
-        expected_analysis_frames=134,
-        expected_length_um=5.65879929925,
-        scale_reference_index=6,
-    ),
-)
 
 
 FRAME_PATTERN = re.compile(r"_t0*(\d+)c([123])$", re.IGNORECASE)
@@ -145,25 +82,17 @@ def _read_filament_annotation(json_path: Path) -> tuple[dict, dict]:
     return annotation, shapes[0]
 
 
-def _load_scale_width_px(raw_dir: Path, index: int) -> float:
-    json_path = raw_dir / "scale_ref" / f"ref-{index}.json"
-    with json_path.open("r", encoding="utf-8") as handle:
-        annotation = json.load(handle)
-    shapes = annotation.get("shapes", [])
-    if len(shapes) != 1:
-        raise ValueError(f"Expected one scale-bar annotation in {json_path}")
-    x_coordinates = np.asarray(shapes[0]["points"], dtype=float)[:, 0]
-    width_px = float(np.max(x_coordinates) - np.min(x_coordinates))
-    if width_px <= 0:
-        raise ValueError(f"Invalid scale-bar width in {json_path}")
-    return width_px
+def _load_czi_calibration(raw_dir: Path) -> pd.DataFrame:
+    calibration = pd.read_csv(raw_dir / CZI_CALIBRATION_FILE).set_index("sample_id")
+    required = {"czi_pixel_size_um", "czi_frame_interval_s", "gear_length_um", "oscillation_period_s",
+                "previous_gear_length_um", "previous_frame_interval_s", "previous_oscillation_period_s"}
+    missing = required - set(calibration.columns)
+    if missing:
+        raise ValueError(f"{CZI_CALIBRATION_FILE} lacks columns: {sorted(missing)}")
+    return calibration
 
 
-def _measure_centerline_length_um(
-    c1_path: Path,
-    raw_dir: Path,
-    scale_reference_index: int,
-) -> tuple[float, float, float]:
+def _measure_centerline_length_px(c1_path: Path) -> float:
     annotation, filament_shape = _read_filament_annotation(c1_path.with_suffix(".json"))
     height = int(annotation["imageHeight"])
     width = int(annotation["imageWidth"])
@@ -176,51 +105,31 @@ def _measure_centerline_length_um(
     )
     if len(path) < 2:
         raise ValueError(f"Invalid centerline extracted from {c1_path}")
-    length_px = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum())
-    scale_width_px = _load_scale_width_px(raw_dir, scale_reference_index)
-    micrometers_per_pixel = SCALE_BAR_LENGTH_UM / scale_width_px
-    return length_px * micrometers_per_pixel, length_px, micrometers_per_pixel
+    return float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum())
 
 
-def _prepare_dataset(figure_dir: Path, config: FigS10DatasetConfig) -> dict:
-    raw_dir = figure_dir / "00_FigS10_raw"
-    sample_dir = raw_dir / config.raw_subdir
+def _prepare_dataset(figure_dir: Path, config: EDFig7DatasetConfig, calibration: pd.Series) -> dict:
+    raw_dir = figure_dir / "00_EDFig7_raw"
+    sample_dir = raw_dir / config.sample_id
     channel_dirs = {
         1: sample_dir / "c1_membrane",
         2: sample_dir / "c2_MinC",
-        3: sample_dir / "c3_MreB",
     }
     channel_maps = {
         channel: _channel_frame_index(directory, channel)
         for channel, directory in channel_dirs.items()
     }
-    expected_counts = {
-        1: config.expected_c1_frames,
-        2: config.expected_c2_frames,
-        3: config.expected_c3_frames,
-    }
-    measured_counts = {channel: len(frame_map) for channel, frame_map in channel_maps.items()}
-    if measured_counts != expected_counts:
-        raise ValueError(
-            f"{config.sample_id} channel counts differ from the audited manifest: "
-            f"measured={measured_counts}, expected={expected_counts}"
-        )
-
-    common_frames = sorted(set.intersection(*(set(frame_map) for frame_map in channel_maps.values())))
-    if len(common_frames) != config.expected_analysis_frames:
-        raise ValueError(
-            f"{config.sample_id} has {len(common_frames)} common frames; "
-            f"expected {config.expected_analysis_frames}"
-        )
-    if common_frames != list(range(common_frames[0], common_frames[-1] + 1)):
-        raise ValueError(
-            f"{config.sample_id} contains internal frame gaps; do not compress the time axis"
-        )
+    common_frames = list(range(config.analysis_frame_start, config.analysis_frame_end + 1))
+    if len(common_frames) != int(calibration["analysis_frame_count"]):
+        raise ValueError(f"{config.sample_id}: manifest window differs from the CZI calibration")
+    for channel, frame_map in channel_maps.items():
+        if sorted(frame_map) != common_frames:
+            raise ValueError(f"{config.sample_id}: channel {channel} does not cover the analysis window")
     straightener_config = StraightenerConfig(
         key=config.sample_id,
         target_dir=channel_dirs[1],
         mapping_dirs=(channel_dirs[2],),
-        start_preference=config.start_preference,
+        start_preference="right",
     )
     c2_projections: list[np.ndarray] = []
     for frame_index in common_frames:
@@ -243,33 +152,27 @@ def _prepare_dataset(figure_dir: Path, config: FigS10DatasetConfig) -> dict:
     raw_matrix = np.transpose(aligned_time_by_position)
     raw_max = float(np.nanmax(raw_matrix))
     normalized_matrix = raw_matrix / raw_max if raw_max > 0 else raw_matrix.copy()
-    times_s = np.arange(len(common_frames), dtype=float) * config.frame_interval_s
-
-    length_um, length_px, micrometers_per_pixel = _measure_centerline_length_um(
-        channel_maps[1][common_frames[0]],
-        raw_dir,
-        config.scale_reference_index,
-    )
-    if not np.isclose(length_um, config.expected_length_um, atol=5e-10):
-        raise ValueError(
-            f"{config.sample_id} length {length_um:.12g} um differs from "
-            f"audited value {config.expected_length_um:.12g} um"
-        )
+    frame_interval_s = float(calibration["czi_frame_interval_s"])
+    times_s = np.arange(len(common_frames), dtype=float) * frame_interval_s
+    length_px = _measure_centerline_length_px(channel_maps[1][common_frames[0]])
+    previous_um_per_px = float(calibration["previous_um_per_px_scale_bar_line"])
+    micrometers_per_pixel = float(calibration["czi_pixel_size_um"])
+    length_um = length_px * micrometers_per_pixel
+    if not np.isclose(length_um, calibration["gear_length_um"], rtol=1e-9):
+        raise ValueError(f"{config.sample_id}: czi length {length_um:.12g} um differs from {CZI_CALIBRATION_FILE}")
 
     return {
         "config": config,
         "common_frames": common_frames,
         "times_s": times_s,
+        "frame_interval_s": frame_interval_s,
         "raw_matrix": raw_matrix,
         "normalized_matrix": normalized_matrix,
         "raw_global_max": raw_max,
         "length_um": length_um,
         "length_px": length_px,
         "micrometers_per_pixel": micrometers_per_pixel,
-        "dropped_frames": {
-            channel: sorted(set(frame_map) - set(common_frames))
-            for channel, frame_map in channel_maps.items()
-        },
+        "previous_micrometers_per_pixel": previous_um_per_px,
     }
 
 
@@ -360,12 +263,11 @@ def _style_axis(ax) -> None:
 
 
 def _plot_kymograph_panel(data: dict, output_svg: Path) -> None:
-    config: FigS10DatasetConfig = data["config"]
     save_heatmap(
         projection_data=data["normalized_matrix"],
         save_path=output_svg,
         colormap="Reds_Transparent",
-        time_interval=config.frame_interval_s,
+        time_interval=data["frame_interval_s"],
         fig_aspect_ratio=4 / 1,
         time_xlabel="Time (s)",
         y_labels=("Pole 1", "Equator", "Pole 2"),
@@ -476,7 +378,7 @@ def _plot_length_period_panel(source: pd.DataFrame, output_svg: Path) -> tuple[o
             va="top",
             fontsize=11,
         )
-        ax.set_xlabel(r"Filament length ($\mu$m)", fontsize=13, fontweight="bold", labelpad=8)
+        ax.set_xlabel(r"Length of GEARs ($\mu$m)", fontsize=13, fontweight="bold", labelpad=8)
         ax.set_ylabel(
             "Oscillation period (s)",
             fontsize=13,
@@ -517,7 +419,7 @@ def _plot_length_period_panel(source: pd.DataFrame, output_svg: Path) -> tuple[o
 
 
 def _common_identifiers(data: dict) -> dict:
-    config: FigS10DatasetConfig = data["config"]
+    config: EDFig7DatasetConfig = data["config"]
     return {
         "sample_id": config.sample_id,
         "source_group": config.source_group,
@@ -594,25 +496,18 @@ def _build_fft_table(data: dict, fft_data: dict) -> pd.DataFrame:
 
 
 def _build_four_sample_summary(data: dict, fft_data: dict) -> dict:
-    config: FigS10DatasetConfig = data["config"]
-    dropped = data["dropped_frames"]
     return {
         "table_type": "sample_summary",
         **_common_identifiers(data),
-        "frame_interval_s": config.frame_interval_s,
-        "raw_c1_frame_count": config.expected_c1_frames,
-        "raw_c2_frame_count": config.expected_c2_frames,
-        "raw_c3_frame_count": config.expected_c3_frames,
+        "frame_interval_s": data["frame_interval_s"],
         "analysis_frame_count": len(data["common_frames"]),
         "analysis_frame_start": data["common_frames"][0],
         "analysis_frame_end": data["common_frames"][-1],
-        "dropped_c1_frames": ";".join(map(str, dropped[1])),
-        "dropped_c2_frames": ";".join(map(str, dropped[2])),
-        "dropped_c3_frames": ";".join(map(str, dropped[3])),
         "raw_global_max": data["raw_global_max"],
         "gear_length_um": data["length_um"],
         "centerline_length_px": data["length_px"],
         "micrometers_per_pixel": data["micrometers_per_pixel"],
+        "previous_micrometers_per_pixel": data["previous_micrometers_per_pixel"],
         "peak_frequency_hz": fft_data["peak_frequency_hz"],
         "peak_period_s": fft_data["peak_period_s"],
         "peak_period_min": fft_data["peak_period_s"] / 60.0,
@@ -622,27 +517,62 @@ def _build_four_sample_summary(data: dict, fft_data: dict) -> dict:
         "observed_duration_s": fft_data["observed_duration_s"],
         "channel_1_identity": "membrane geometry target",
         "channel_2_identity": "mCherry-MinC",
-        "channel_3_identity": "MreB-msfGFP",
     }
 
 
-def run_figs10_figure(figure_dir: Path | str) -> FigS10Result:
+def _czi_calibrated_source(source: pd.DataFrame, calibration: pd.DataFrame) -> pd.DataFrame:
+    """EDFig7i source rows with length, interval and period taken from the czi calibration.
+
+    The published values are kept in previous_* columns; the calibration must start from them.
+    """
+    source = source.copy()
+    for row_index, row in source.iterrows():
+        cal = calibration.loc[row["sample_id"]]
+        for published, previous in (("gear_length_um", "previous_gear_length_um"),
+                                    ("frame_interval_s", "previous_frame_interval_s"),
+                                    ("oscillation_period_s", "previous_oscillation_period_s")):
+            if not np.isclose(float(row[published]), float(cal[previous]), rtol=1e-9):
+                raise ValueError(f"{row['sample_id']}: {CZI_CALIBRATION_FILE} does not start from the published {published}")
+        if int(cal["fft_peak_bin_index"]) != int(row["fft_peak_bin_index"]):
+            raise ValueError(f"{row['sample_id']}: FFT peak bin changed with the czi interval")
+        source.loc[row_index, "previous_gear_length_um"] = row["gear_length_um"]
+        source.loc[row_index, "previous_frame_interval_s"] = row["frame_interval_s"]
+        source.loc[row_index, "previous_oscillation_period_s"] = row["oscillation_period_s"]
+        source.loc[row_index, "gear_length_um"] = float(cal["gear_length_um"])
+        source.loc[row_index, "frame_interval_s"] = float(cal["czi_frame_interval_s"])
+        source.loc[row_index, "oscillation_period_s"] = float(cal["oscillation_period_s"])
+        source.loc[row_index, "oscillation_period_min"] = float(cal["oscillation_period_s"]) / 60.0
+        source.loc[row_index, "fft_peak_frequency_hz"] = float(cal["fft_peak_frequency_hz"])
+        source.loc[row_index, "czi_file"] = cal["czi_file"]
+        source.loc[row_index, "czi_pixel_size_um"] = float(cal["czi_pixel_size_um"])
+        source.loc[row_index, "calibration"] = (
+            "length and frame interval from the raw czi (EDFig7_czi_calibration.csv); period = FFT rerun with the czi interval"
+        )
+    return source
+
+
+def run_edfig7_figure(figure_dir: Path | str) -> EDFig7Result:
     figure_dir = Path(figure_dir).resolve()
-    raw_dir = figure_dir / "00_FigS10_raw"
-    output_dir = figure_dir / "02_FigS10_plot_output"
+    raw_dir = figure_dir / "00_EDFig7_raw"
+    output_dir = figure_dir / "02_EDFig7_plot_output"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    length_period_source = pd.read_csv(raw_dir / "FigS10i_length_period_source.csv")
-    prepared_datasets = []
+    calibration = _load_czi_calibration(figure_dir / "calibration")
+    length_period_source = _czi_calibrated_source(
+        pd.read_csv(raw_dir / "EDFig7i_length_period_source.csv"), calibration
+    )
     final_tables: list[pd.DataFrame] = []
     four_sample_summaries: list[dict] = []
     svg_paths: list[Path] = []
 
-    for config in FIGS10_DATASETS:
-        data = _prepare_dataset(figure_dir, config)
+    manifest = pd.read_csv(raw_dir / "EDFig7_manifest.csv")
+    for row in manifest.itertuples(index=False):
+        config = EDFig7DatasetConfig(row.sample_id, row.source_group, row.kymograph_panel,
+                                     row.fft_panel, row.analysis_frame_start, row.analysis_frame_end)
+        data = _prepare_dataset(figure_dir, config, calibration.loc[config.sample_id])
         center_of_mass = calculate_center_of_mass_trace(data["normalized_matrix"])
         fft_data = calculate_fft(data["times_s"], center_of_mass)
-        if not np.isclose(fft_data["dt_seconds"], config.frame_interval_s, atol=1e-9):
+        if not np.isclose(fft_data["dt_seconds"], data["frame_interval_s"], atol=1e-9):
             raise ValueError(f"{config.sample_id} frame interval validation failed")
 
         audited_row = length_period_source.loc[
@@ -650,11 +580,13 @@ def run_figs10_figure(figure_dir: Path | str) -> FigS10Result:
         ]
         if len(audited_row) != 1:
             raise ValueError(f"Expected one length-period source row for {config.sample_id}")
+        # The czi-interval period of the raw-TIFF kymograph must equal the calibration value, which was
+        # computed from the original kymograph CSV of the same recording.
         audited_period = float(audited_row.iloc[0]["oscillation_period_s"])
-        if not np.isclose(fft_data["peak_period_s"], audited_period, atol=1e-9):
+        if not np.isclose(fft_data["peak_period_s"], audited_period, rtol=1e-9):
             raise ValueError(
                 f"{config.sample_id} FFT period {fft_data['peak_period_s']:.12g} s differs "
-                f"from audited value {audited_period:.12g} s"
+                f"from the czi-calibrated value {audited_period:.12g} s"
             )
 
         kymograph_svg = output_dir / f"{config.kymograph_panel}.svg"
@@ -671,9 +603,8 @@ def run_figs10_figure(figure_dir: Path | str) -> FigS10Result:
             ]
         )
         four_sample_summaries.append(_build_four_sample_summary(data, fft_data))
-        prepared_datasets.append(data)
 
-    scatter_svg = output_dir / "FigS10i.svg"
+    scatter_svg = output_dir / "EDFig7i.svg"
     _, regression_summary = _plot_length_period_panel(length_period_source, scatter_svg)
     svg_paths.append(scatter_svg)
 
@@ -687,9 +618,20 @@ def run_figs10_figure(figure_dir: Path | str) -> FigS10Result:
                 sample_summary.loc[row_index, key] = value
         else:
             sample_summary.loc[row_index, "source_note"] = (
-                "clean n=10 source row retained; raw time series not migrated in this FigS10 package"
+                "CZI-calibrated period from the source kymograph; membrane annotations and MinC exports in 00_EDFig7_raw"
             )
 
+    regression_summary.insert(0, "panel", "EDFig7i")
+    intensity_svg = output_dir / "EDFig7j.svg"
+    intensity_peaks, intensity_fit = plot_intensity_period(
+        raw_dir / "minc_kymograph", calibration, intensity_svg
+    )
+    svg_paths.append(intensity_svg)
+    intensity_peaks.insert(0, "table_type", "peak_integrated_intensity")
+    intensity_peaks.insert(1, "panel", "EDFig7j")
+    intensity_fit.insert(0, "panel", "EDFig7j")
+    regression_summary = pd.concat([regression_summary, intensity_fit], ignore_index=True)
+    final_tables.append(intensity_peaks)
     regression_table = regression_summary.copy()
     regression_table.insert(0, "table_type", "regression_summary")
     final_tables.extend([sample_summary, regression_table])
@@ -706,7 +648,7 @@ def run_figs10_figure(figure_dir: Path | str) -> FigS10Result:
         column for column in final_csv.columns if column not in leading_columns
     ]
     final_csv = final_csv[ordered_columns]
-    csv_path = output_dir / "FigS10.csv"
+    csv_path = output_dir / "EDFig7.csv"
     final_csv.to_csv(csv_path, index=False, float_format="%.12g")
 
     for svg_path in svg_paths:
@@ -719,7 +661,7 @@ def run_figs10_figure(figure_dir: Path | str) -> FigS10Result:
         if "<svg" not in svg_text or contains_numeric_nan:
             raise ValueError(f"Invalid SVG output: {svg_path}")
 
-    return FigS10Result(
+    return EDFig7Result(
         output_dir=output_dir,
         csv_path=csv_path,
         svg_paths=tuple(svg_paths),

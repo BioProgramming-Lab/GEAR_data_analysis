@@ -582,133 +582,52 @@ def to_grayscale_frames(
 
 
 STRAIGHTENER_CONFIGS = {
-    "FigS6c": StraightenerConfig(
-        key="FigS6c",
-        target_dir=REPO_ROOT / "FigS6c/00_FigS6c_raw/c2_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS6c/00_FigS6c_raw/c1_mBaojin",),
+    "EDFig4c": StraightenerConfig(
+        key="EDFig4c",
+        target_dir=REPO_ROOT / "EDFig4c/00_EDFig4c_raw/c2_membrane",
+        mapping_dirs=(REPO_ROOT / "EDFig4c/00_EDFig4c_raw/c1_mBaojin",),
         start_preference="left",
     ),
-    "Fig3d": StraightenerConfig(
-        key="Fig3d",
-        target_dir=REPO_ROOT / "Fig3d/00_Fig3c_raw/c2_membrane",
-        mapping_dirs=(REPO_ROOT / "Fig3d/00_Fig3c_raw/c1_FtsZ",),
-        start_preference="left",
-    ),
-    "Fig5e": StraightenerConfig(
-        key="Fig5e",
-        target_dir=REPO_ROOT / "Fig5e!!!/00_Fig5e_raw/c1_membrane",
-        mapping_dirs=(
-            REPO_ROOT / "Fig5e!!!/00_Fig5e_raw/c2_MinC",
-            REPO_ROOT / "Fig5e!!!/00_Fig5e_raw/c3",
-        ),
+    "Fig5g": StraightenerConfig(
+        key="Fig5g",
+        target_dir=REPO_ROOT / "EDFig7/00_EDFig7_raw/sample_10/c1_membrane",
+        mapping_dirs=(REPO_ROOT / "EDFig7/00_EDFig7_raw/sample_10/c2_MinC",),
         start_preference="bottom",
     ),
-    "Fig4e": StraightenerConfig(
-        key="Fig4e",
-        target_dir=REPO_ROOT / "Fig4e/00_Fig4d_raw/c1_membrane",
-        mapping_dirs=(
-            REPO_ROOT / "Fig4e/00_Fig4d_raw/c2_MinC",
-            REPO_ROOT / "Fig4e/00_Fig4d_raw/c3_FtsZ",
-        ),
+    "Fig5i_plus": StraightenerConfig(
+        key="Fig5i_plus",
+        target_dir=REPO_ROOT / "Fig5i/00_Fig5i_raw/+MinCDE/c1_membrane",
+        mapping_dirs=(REPO_ROOT / "Fig5i/00_Fig5i_raw/+MinCDE/c2_FtsZ",),
         start_preference="right",
     ),
-    "Fig5g_plus": StraightenerConfig(
-        key="Fig5g_plus",
-        target_dir=REPO_ROOT / "Fig5g/00_Fig5g_raw_data/+MinCDE/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "Fig5g/00_Fig5g_raw_data/+MinCDE/c2_FtsZ",),
+    "Fig5i_minus": StraightenerConfig(
+        key="Fig5i_minus",
+        target_dir=REPO_ROOT / "Fig5i/00_Fig5i_raw/-MinCDE/c1_membrane",
+        mapping_dirs=(REPO_ROOT / "Fig5i/00_Fig5i_raw/-MinCDE/c2_FtsZ",),
         start_preference="right",
     ),
-    "Fig5g_minus": StraightenerConfig(
-        key="Fig5g_minus",
-        target_dir=REPO_ROOT / "Fig5g/00_Fig5g_raw_data/-MinCDE/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "Fig5g/00_Fig5g_raw_data/-MinCDE/c2_FtsZ",),
-        start_preference="right",
-    ),
-    "Fig5h": StraightenerConfig(
-        key="Fig5h",
-        target_dir=REPO_ROOT / "Fig5h/00_Fig5h_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "Fig5h/00_Fig5h_raw/c3_FtsZ",),
+    "Fig5j": StraightenerConfig(
+        key="Fig5j",
+        target_dir=REPO_ROOT / "Fig5j/00_Fig5j_raw/c1_membrane",
+        mapping_dirs=(REPO_ROOT / "Fig5j/00_Fig5j_raw/c3_FtsZ",),
         start_preference="left",
     ),
-    "FigS6e": StraightenerConfig(
-        key="FigS6e",
-        target_dir=REPO_ROOT / "FigS6e/00_FigS6e_raw/c2_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS6e/00_FigS6e_raw/c1_mBaojin",),
+    "EDFig4e": StraightenerConfig(
+        key="EDFig4e",
+        target_dir=REPO_ROOT / "EDFig4e/00_EDFig4e_raw/c2_membrane",
+        mapping_dirs=(REPO_ROOT / "EDFig4e/00_EDFig4e_raw/c1_mBaojin",),
         start_preference="left",
     ),
-    "FigS6d": StraightenerConfig(
-        key="FigS6d",
-        target_dir=REPO_ROOT / "FigS6d/00_FigS6c_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS6d/00_FigS6c_raw/c2_FtsZ",),
-        start_preference="top",
-    ),
-    "FigS6f": StraightenerConfig(
-        key="FigS6f",
-        target_dir=REPO_ROOT / "FigS6f/00_FigS6e_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS6f/00_FigS6e_raw/c3_FtsZ",),
-        start_preference="top",
-    ),
-    "FigS7e": StraightenerConfig(
-        key="FigS7e",
-        target_dir=REPO_ROOT / "FigS7e/00_FigS7d_raw/c1_membrane",
-        mapping_dirs=(
-            REPO_ROOT / "FigS7e/00_FigS7d_raw/c2_MinC",
-            REPO_ROOT / "FigS7e/00_FigS7d_raw/c3",
-        ),
+    "EDFig8d": StraightenerConfig(
+        key="EDFig8d",
+        target_dir=REPO_ROOT / "Fig5i/00_Fig5i_raw/-MinCDE/c1_membrane",
+        mapping_dirs=(REPO_ROOT / "Fig5i/00_Fig5i_raw/-MinCDE/c2_FtsZ",),
         start_preference="right",
     ),
-    "FigS9a": StraightenerConfig(
-        key="FigS9a",
-        target_dir=REPO_ROOT / "FigS12c:d:e/00_FigS12c_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS12c:d:e/00_FigS12c_raw/c2_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS9b": StraightenerConfig(
-        key="FigS9b",
-        target_dir=REPO_ROOT / "FigS12c:d:e/00_FigS12d_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS12c:d:e/00_FigS12d_raw/c3_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS12c": StraightenerConfig(
-        key="FigS12c",
-        target_dir=REPO_ROOT / "FigS12c:d:e/00_FigS12c_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS12c:d:e/00_FigS12c_raw/c2_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS12d": StraightenerConfig(
-        key="FigS12d",
-        target_dir=REPO_ROOT / "FigS12c:d:e/00_FigS12d_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS12c:d:e/00_FigS12d_raw/c3_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS8C": StraightenerConfig(
-        key="FigS8C",
-        target_dir=REPO_ROOT / "FigS8C/00_FigS8C_raw/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS8C/00_FigS8C_raw/c1_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS8d_minus": StraightenerConfig(
-        key="FigS8d_minus",
-        target_dir=REPO_ROOT / "FigS11d:e/00_FigS11de_raw/-MinCDE/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS11d:e/00_FigS11de_raw/-MinCDE/c2_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS8d_plus": StraightenerConfig(
-        key="FigS8d_plus",
-        target_dir=REPO_ROOT / "FigS11d:e/00_FigS11de_raw/+MinCDE/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS11d:e/00_FigS11de_raw/+MinCDE/c2_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS11d": StraightenerConfig(
-        key="FigS11d",
-        target_dir=REPO_ROOT / "FigS11d:e/00_FigS11de_raw/-MinCDE/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS11d:e/00_FigS11de_raw/-MinCDE/c2_FtsZ",),
-        start_preference="right",
-    ),
-    "FigS11e": StraightenerConfig(
-        key="FigS11e",
-        target_dir=REPO_ROOT / "FigS11d:e/00_FigS11de_raw/+MinCDE/c1_membrane",
-        mapping_dirs=(REPO_ROOT / "FigS11d:e/00_FigS11de_raw/+MinCDE/c2_FtsZ",),
+    "EDFig8e": StraightenerConfig(
+        key="EDFig8e",
+        target_dir=REPO_ROOT / "Fig5i/00_Fig5i_raw/+MinCDE/c1_membrane",
+        mapping_dirs=(REPO_ROOT / "Fig5i/00_Fig5i_raw/+MinCDE/c2_FtsZ",),
         start_preference="right",
     ),
 }

@@ -11,7 +11,6 @@ from typing import Iterable
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
 from PIL import Image, ImageDraw
 
 from .straightener_common import extract_skeleton_and_longest_path
@@ -202,11 +201,22 @@ def infer_expected_export_size(json_files: Iterable[Path]) -> tuple[int, int] | 
 def select_dataset_calibration(
     czi_root: Path | None, expected_export_size: tuple[int, int] | None = None
 ) -> tuple[dict[str, object] | None, list[dict[str, object]]]:
-    czi_files = iter_czi_files([czi_root]) if czi_root else []
-    if not czi_files:
+    if czi_root is not None:
+        czi_root = Path(czi_root)
+    if czi_root is not None and czi_root.suffix.lower() == ".csv":
+        with czi_root.open(newline="", encoding="utf-8") as stream:
+            metadata_rows = [
+                {**row, "size_x": int(row["size_x"]), "size_y": int(row["size_y"]),
+                 "pixel_size_x_um": float(row["pixel_size_x_um"]),
+                 "pixel_size_y_um": float(row["pixel_size_y_um"])}
+                for row in csv.DictReader(stream)
+            ]
+    else:
+        czi_files = iter_czi_files([czi_root]) if czi_root else []
+        metadata_rows = [extract_pixel_size_from_czi(path) for path in czi_files]
+    if not metadata_rows:
         return None, []
 
-    metadata_rows = [extract_pixel_size_from_czi(path) for path in czi_files]
     candidate_rows = metadata_rows
 
     if expected_export_size is not None:
@@ -319,10 +329,13 @@ def analyze_grouped_lengths_from_raw(
     group_dirs: Iterable[Path],
     base_dir: Path,
     reference_czi: Path | None = None,
+    *,
+    calibration: dict[str, object] | None = None,
 ) -> tuple[list[dict[str, object]], dict[str, object] | None]:
     base_dir = Path(base_dir).resolve()
     resolved_group_dirs = [Path(group_dir).resolve() for group_dir in group_dirs]
-    calibration = extract_pixel_size_from_czi(reference_czi.resolve()) if reference_czi else None
+    if reference_czi is not None:
+        calibration = extract_pixel_size_from_czi(reference_czi.resolve())
 
     rows: list[dict[str, object]] = []
     for json_path in iter_json_files(resolved_group_dirs):
@@ -358,7 +371,7 @@ def write_csv_rows(rows: list[dict[str, object]], output_path: Path) -> None:
         raise ValueError(f"No rows available to write to {output_path}.")
 
     with output_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -436,95 +449,12 @@ def render_fig3e_hist_from_csv(
     plt.close(fig)
 
 
-def build_figs7b_plot_dataframe(csv_path: Path) -> pd.DataFrame:
-    df = pd.read_csv(csv_path)
-    group_order = [
-        ("more1-c2", ">=2"),
-        ("1-c2", "1"),
-        ("0-c2", "0"),
-    ]
-
-    rows = []
-    for group_name, puncta_label in group_order:
-        group_lengths = df.loc[df["group"] == group_name, "longest_skeleton_length_um"].astype(float)
-        for length_um in group_lengths:
-            rows.append({"length_um": length_um, "puncta_label": puncta_label})
-
-    plot_df = pd.DataFrame(rows)
-    plot_df["puncta_label"] = pd.Categorical(
-        plot_df["puncta_label"],
-        categories=[label for _, label in group_order],
-        ordered=True,
-    )
-    return plot_df
-
-
-def render_figs7b_boxstrip_from_csv(
-    csv_path: Path, svg_path: Path, png_path: Path | None = None
-) -> None:
-    plot_df = build_figs7b_plot_dataframe(csv_path)
-
-    plt.rcParams["svg.fonttype"] = "none"
-    sns.set_style("white")
-
-    fig, ax = plt.subplots(figsize=(4.8, 4.1), constrained_layout=True)
-
-    sns.boxplot(
-        data=plot_df,
-        x="length_um",
-        y="puncta_label",
-        order=list(plot_df["puncta_label"].cat.categories),
-        orient="h",
-        width=0.48,
-        whis=(0, 100),
-        showfliers=False,
-        boxprops={"facecolor": "white", "edgecolor": "black", "linewidth": 2.0},
-        whiskerprops={"color": "black", "linewidth": 2.0},
-        capprops={"color": "black", "linewidth": 2.0},
-        medianprops={"color": "black", "linewidth": 2.2},
-        saturation=1,
-        ax=ax,
-    )
-    sns.stripplot(
-        data=plot_df,
-        x="length_um",
-        y="puncta_label",
-        order=list(plot_df["puncta_label"].cat.categories),
-        orient="h",
-        jitter=0.16,
-        size=8.5,
-        color="black",
-        linewidth=0,
-        ax=ax,
-    )
-
-    ax.set_title(f"N={len(plot_df)}", fontsize=18, fontweight="normal", pad=8)
-    ax.set_xlabel("Filament length (μm)", fontsize=13, fontweight="normal")
-    ax.set_ylabel("Number of DNA puncta", fontsize=13, fontweight="normal")
-    ax.set_xlim(0, 10)
-    ax.set_xticks([0, 2, 4, 6, 8, 10])
-    ax.tick_params(axis="both", labelsize=11, width=1.8, length=8)
-
-    for tick_label in ax.get_xticklabels() + ax.get_yticklabels():
-        tick_label.set_fontweight("normal")
-
-    ax.spines["left"].set_linewidth(1.8)
-    ax.spines["bottom"].set_linewidth(1.8)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-
-    svg_path = Path(svg_path)
-    svg_path.parent.mkdir(parents=True, exist_ok=True)
-    if png_path is not None:
-        fig.savefig(png_path, dpi=300, bbox_inches="tight")
-    fig.savefig(svg_path, bbox_inches="tight")
-    plt.close(fig)
-
-
 def run_fig3e_figure(fig_dir: Path) -> dict[str, object]:
     fig_dir = Path(fig_dir).resolve()
     raw_root = fig_dir / "00_Fig3e_raw"
-    czi_root = raw_root / "Multi-filaments-czi"
+    czi_root = fig_dir / "calibration" / "Fig3e_czi_metadata.csv"
+    if not czi_root.exists():
+        czi_root = raw_root / "Multi-filaments-czi"
     output_dir = fig_dir / "02_Fig3e_plot_output"
     output_csv = output_dir / "Fig3e.csv"
     output_svg = output_dir / "Fig3e.svg"
@@ -534,34 +464,12 @@ def run_fig3e_figure(fig_dir: Path) -> dict[str, object]:
         czi_root=czi_root,
         base_dir=fig_dir / "00_Fig3e_raw",
         padding=2,
-        display_root_name="Multi-filaments",
+        display_root_name=raw_root.name,
     )
+    if calibration is None:
+        raise ValueError("Fig3e requires a CZI pixel calibration to plot lengths in µm.")
     write_csv_rows(rows, output_csv)
     render_fig3e_hist_from_csv(output_csv, output_svg)
-    return {
-        "rows": rows,
-        "calibration": calibration,
-        "output_csv": output_csv,
-        "output_svg": output_svg,
-    }
-
-
-def run_figs7b_figure(fig_dir: Path) -> dict[str, object]:
-    fig_dir = Path(fig_dir).resolve()
-    raw_root = fig_dir / "00_FigS7b_raw"
-    group_dirs = [raw_root / "0-c2", raw_root / "1-c2", raw_root / "more1-c2"]
-    reference_czi = raw_root / "Snap-8223-Create Image Subset and Split-01.czi"
-    output_dir = fig_dir / "02_FigS7b_plot_output"
-    output_csv = output_dir / "FigS7b.csv"
-    output_svg = output_dir / "FigS7b.svg"
-
-    rows, calibration = analyze_grouped_lengths_from_raw(
-        group_dirs=group_dirs,
-        base_dir=raw_root,
-        reference_czi=reference_czi,
-    )
-    write_csv_rows(rows, output_csv)
-    render_figs7b_boxstrip_from_csv(output_csv, output_svg)
     return {
         "rows": rows,
         "calibration": calibration,

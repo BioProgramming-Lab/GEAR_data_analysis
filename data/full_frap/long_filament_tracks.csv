@@ -1,0 +1,13 @@
+Series,Frame,Time/min,ROI_dx_px,ROI_dy_px,ROI_area_px,Time_basis
+ROI2_long,1,0.0,0,0,4994,assumed (acquisition interval unverified)
+ROI2_long,6,5.0,23,-4,4994,assumed (acquisition interval unverified)
+ROI2_long,11,10.0,40,-3,4994,assumed (acquisition interval unverified)
+ROI2_long,16,15.0,56,-2,4994,assumed (acquisition interval unverified)
+ROI2_long,21,20.0,77,-5,4994,assumed (acquisition interval unverified)
+ROI2_long,26,25.0,90,-5,4994,assumed (acquisition interval unverified)
+ROI2_long,31,30.0,104,-5,4994,assumed (acquisition interval unverified)
+ROI2_long,36,35.0,117,-6,4994,assumed (acquisition interval unverified)
+ROI2_long,41,40.0,129,-6,4994,assumed (acquisition interval unverified)
+ROI2_long,46,45.0,138,-7,4994,assumed (acquisition interval unverified)
+ROI2_long,51,50.0,144,-8,4994,assumed (acquisition interval unverified)
+ROI2_long,56,55.0,153,-10,4994,assumed (acquisition interval unverified)

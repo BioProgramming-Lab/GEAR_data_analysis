@@ -1,0 +1,200 @@
+{
+  "figure": "Supplementary Fig. 10",
+  "reference_tile_width_px": 289,
+  "coordinate_convention": "Raw pixel and figure tile coordinates increase rightwards (x) and downwards (y). The overlay vertices use a reference tile width of 289 pixels. Text label positions are fractions of the tile width and height measured from the lower left.",
+  "frames": "Each pair shows the first frame and the first frame acquired after photobleaching, in acquisition order.",
+  "display": "The crops, outline positions and display limits were reconstructed from the assembled figure. Both frames of each recording use the same linear display range for each channel, with a lower limit of zero. Scale bars are calculated from the physical pixel size recorded in the CZI.",
+  "timing": "The post-bleach labels use the nominal time of 4.8 s. The mCherry channel timestamps from the CZI subblocks are recorded relative to the end of bleaching in FigS10_channel_times.csv.",
+  "regions": "The dashed outlines reproduce the figure overlays. In FtsZ-3 (top right), the displayed outline is on the lower-right side, while the acquisition software records a bleach region on the upper-left side. Both sets of coordinates are provided for each recording.",
+  "samples": [
+    {
+      "recording": "FtsZ-4",
+      "file": "FtsZ-half-frap-for-quantification-4.czi",
+      "layout_row_col": [
+        0,
+        0
+      ],
+      "crop_width_px": 250,
+      "crop_origins_xy_px": [
+        [
+          175,
+          152
+        ],
+        [
+          172,
+          152
+        ]
+      ],
+      "display_upper_counts": [
+        76,
+        14
+      ],
+      "artwork_rectangle_xy": [
+        [
+          139,
+          114
+        ],
+        [
+          224,
+          114
+        ],
+        [
+          224,
+          177
+        ],
+        [
+          139,
+          177
+        ]
+      ],
+      "label_xy_fraction": [
+        0.66,
+        0.67
+      ],
+      "czi_bleach_rectangle_raw_xy_px": [
+        [
+          292.77032470703125,
+          312.97552490234375
+        ],
+        [
+          292.77032470703125,
+          246.96485900878906
+        ],
+        [
+          366.82073974609375,
+          246.96484375
+        ],
+        [
+          366.82073974609375,
+          312.97552490234375
+        ]
+      ]
+    },
+    {
+      "recording": "FtsZ-3",
+      "file": "FtsZ-half-frap-for-quantification-3.czi",
+      "layout_row_col": [
+        0,
+        2
+      ],
+      "crop_width_px": 453,
+      "crop_origins_xy_px": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "display_upper_counts": [
+        15,
+        7
+      ],
+      "artwork_rectangle_xy": [
+        [
+          138,
+          197
+        ],
+        [
+          186,
+          154
+        ],
+        [
+          242,
+          219
+        ],
+        [
+          194,
+          262
+        ]
+      ],
+      "label_xy_fraction": [
+        0.356,
+        0.08
+      ],
+      "czi_bleach_rectangle_raw_xy_px": [
+        [
+          93.73394775390625,
+          156.7333526611328
+        ],
+        [
+          146.13778686523438,
+          97.85334014892578
+        ],
+        [
+          285.0102233886719,
+          221.45130920410156
+        ],
+        [
+          232.60638427734375,
+          280.3313293457031
+        ]
+      ]
+    },
+    {
+      "recording": "FtsZ-1",
+      "file": "FtsZ-half-frap-for-quantification.czi",
+      "layout_row_col": [
+        1,
+        0
+      ],
+      "crop_width_px": 453,
+      "crop_origins_xy_px": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "display_upper_counts": [
+        50,
+        31
+      ],
+      "artwork_rectangle_xy": [
+        [
+          133,
+          153
+        ],
+        [
+          217,
+          153
+        ],
+        [
+          217,
+          217
+        ],
+        [
+          133,
+          217
+        ]
+      ],
+      "label_xy_fraction": [
+        0.59,
+        0.15
+      ],
+      "czi_bleach_rectangle_raw_xy_px": [
+        [
+          204.1485595703125,
+          320.2236328125
+        ],
+        [
+          204.1485595703125,
+          239.2843475341797
+        ],
+        [
+          350.78753662109375,
+          239.28436279296875
+        ],
+        [
+          350.78753662109375,
+          320.2236328125
+        ]
+      ]
+    }
+  ]
+}

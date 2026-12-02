@@ -9,3 +9,17 @@ scripts/
 *.egg-info/
 build/
 dist/
+
+# Local materials outside the figure release.
+/.agents/
+/archive/
+/docs/revision1-migration.md
+/docs/*_review.*
+/manuscript/
+/FigS10/preview/
+
+# Retain the source CZI files used by the published panels.
+!/Fig4c/calibration/*.czi
+!/Fig5j/00_Fig5j_raw/acquisition/*.czi
+!/FigS6/00_FigS6_raw/2026-11-07/*.czi
+!/FigS10/00_FigS10_raw/*.czi

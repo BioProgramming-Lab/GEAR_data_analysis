@@ -1,0 +1,11 @@
+sample_id,czi_file,crop_x_px,crop_y_px
+sample_01,1.czi,0,0
+sample_02,2.czi,0,0
+sample_03,3.czi,0,0
+sample_04,4.czi,0,0
+sample_05,5.czi,0,0
+sample_06,6.czi,0,0
+sample_07,7.czi,0,0
+sample_08,8.czi,0,0
+sample_09,oscillation-9.czi,194,173
+sample_10,oscillation-10.czi,181,155

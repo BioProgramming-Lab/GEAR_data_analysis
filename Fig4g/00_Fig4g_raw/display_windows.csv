@@ -1,0 +1,13 @@
+channel,time_min,frame,left,top,size_px,source_image,window_basis
+Untreated MreB,0,1,602,361,804,Fig4g/00_Fig4g_raw/representative/c1_MreB/Full-frap-3-1126_t01c1.tif,fitted to revision1 displayed field
+Untreated MreB,5,6,591,394,821,Fig4g/00_Fig4g_raw/representative/c1_MreB/Full-frap-3-1126_t06c1.tif,fitted to revision1 displayed field
+Untreated MreB,35,36,662,445,817,Fig4g/00_Fig4g_raw/representative/c1_MreB/Full-frap-3-1126_t36c1.tif,fitted to revision1 displayed field
+Untreated MreB,50,51,631,446,834,Fig4g/00_Fig4g_raw/representative/c1_MreB/Full-frap-3-1126_t51c1.tif,fitted to revision1 displayed field
+Untreated membrane,0,1,591,340,821,Fig4g/00_Fig4g_raw/representative/c2_membrane/Full-frap-3-1126_t01c2.tif,fitted to revision1 displayed field
+Untreated membrane,5,6,606,344,813,Fig4g/00_Fig4g_raw/representative/c2_membrane/Full-frap-3-1126_t06c2.tif,fitted to revision1 displayed field
+Untreated membrane,35,36,622,366,817,Fig4g/00_Fig4g_raw/representative/c2_membrane/Full-frap-3-1126_t36c2.tif,fitted to revision1 displayed field
+Untreated membrane,50,51,626,364,813,Fig4g/00_Fig4g_raw/representative/c2_membrane/Full-frap-3-1126_t51c2.tif,fitted to revision1 displayed field
+Puromycin-treated MreB,0,1,237,237,296,data/full_frap/revision-fullfrap/puromysin-fullfrap-3/puromysin-fullfrap-3_t01c2.tif,fitted to revision1 displayed field
+Puromycin-treated MreB,5,6,237,242,296,data/full_frap/revision-fullfrap/puromysin-fullfrap-3/puromysin-fullfrap-3_t06c2.tif,prebleach window plus measured translation; postbleach too dark to register
+Puromycin-treated MreB,35,36,248,238,280,data/full_frap/revision-fullfrap/puromysin-fullfrap-3/puromysin-fullfrap-3_t36c2.tif,fitted to revision1 displayed field
+Puromycin-treated MreB,50,51,254,245,283,data/full_frap/revision-fullfrap/puromysin-fullfrap-3/puromysin-fullfrap-3_t51c2.tif,fitted to revision1 displayed field

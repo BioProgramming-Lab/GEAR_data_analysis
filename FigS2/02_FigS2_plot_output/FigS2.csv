@@ -1,0 +1,26 @@
+series,condition,size_bin_um,source_conditions,n_fields,n_attached,n_none,n_classified,pct_attached
+DNA dosage,1,All,quantification-DNA_dosage/1nM,5,567,1067,1634,34.7001223990
+DNA dosage,1,<15,quantification-DNA_dosage/1nM,5,325,685,1010,32.1782178218
+DNA dosage,1,15–20,quantification-DNA_dosage/1nM,5,167,257,424,39.3867924528
+DNA dosage,1,20–25,quantification-DNA_dosage/1nM,5,51,86,137,37.2262773723
+DNA dosage,1,≥25,quantification-DNA_dosage/1nM,5,24,39,63,38.0952380952
+DNA dosage,5,All,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,1433,1659,3092,46.3454075032
+DNA dosage,5,<15,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,813,1248,2061,39.4468704512
+DNA dosage,5,15–20,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,386,303,689,56.0232220610
+DNA dosage,5,20–25,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,147,76,223,65.9192825112
+DNA dosage,5,≥25,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,87,32,119,73.1092436975
+Crowding effect,10,All,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,1433,1659,3092,46.3454075032
+Crowding effect,10,<15,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,813,1248,2061,39.4468704512
+Crowding effect,10,15–20,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,386,303,689,56.0232220610
+Crowding effect,10,20–25,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,147,76,223,65.9192825112
+Crowding effect,10,≥25,quantification-DNA_dosage/5nM + ficoll_vs_protrusion/10g_L,11,87,32,119,73.1092436975
+Crowding effect,30,All,ficoll_vs_protrusion/30g_L,4,509,462,971,52.4201853759
+Crowding effect,30,<15,ficoll_vs_protrusion/30g_L,4,245,318,563,43.5168738899
+Crowding effect,30,15–20,ficoll_vs_protrusion/30g_L,4,124,83,207,59.9033816425
+Crowding effect,30,20–25,ficoll_vs_protrusion/30g_L,4,66,33,99,66.6666666667
+Crowding effect,30,≥25,ficoll_vs_protrusion/30g_L,4,74,28,102,72.5490196078
+Crowding effect,60,All,ficoll_vs_protrusion/60g_L,5,138,1116,1254,11.0047846890
+Crowding effect,60,<15,ficoll_vs_protrusion/60g_L,5,94,861,955,9.8429319372
+Crowding effect,60,15–20,ficoll_vs_protrusion/60g_L,5,28,173,201,13.9303482587
+Crowding effect,60,20–25,ficoll_vs_protrusion/60g_L,5,8,53,61,13.1147540984
+Crowding effect,60,≥25,ficoll_vs_protrusion/60g_L,4,8,29,37,21.6216216216

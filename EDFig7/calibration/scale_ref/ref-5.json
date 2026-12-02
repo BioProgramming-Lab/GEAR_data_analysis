@@ -1,0 +1,36 @@
+{
+  "version": "6.0.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "scalebar",
+      "points": [
+        [
+          450.0,
+          493.0
+        ],
+        [
+          450.0,
+          497.0
+        ],
+        [
+          499.0,
+          497.0
+        ],
+        [
+          499.0,
+          493.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "ref-5.tif",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 512
+}

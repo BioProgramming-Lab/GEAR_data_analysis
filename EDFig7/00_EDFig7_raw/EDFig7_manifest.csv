@@ -1,0 +1,5 @@
+sample_id,source_group,kymograph_panel,fft_panel,analysis_frame_start,analysis_frame_end,microscopy_frames_1based,microscopy_labels_seconds
+sample_01,oscillation-1,EDFig7a,EDFig7e,1,57,1;7;12,0;180;330
+sample_02,oscillation-2,EDFig7b,EDFig7f,1,74,1;7;16,0;180;450
+sample_04,oscillation-4,EDFig7c,EDFig7g,1,62,3;8;10,60;210;270
+sample_06,oscillation-6,EDFig7d,EDFig7h,1,134,1;6;12,0;75;165

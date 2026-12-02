@@ -1,0 +1,90 @@
+{
+  "raw_dir": "2025-11-18",
+  "pixel_size_um": 0.08621,
+  "pixel_size_note": "The 2025 TIFF exports contain a 58-pixel scale bar of 5 µm. Spatial calibration and timestamps for Experiment-1530 come directly from its CZI metadata.",
+  "frames": {
+    "pre": 1,
+    "post": 2,
+    "recovery": 20
+  },
+  "frame_labels": {
+    "pre": "Pre-bleach",
+    "post": "Post-bleach",
+    "recovery": "Post-recovery"
+  },
+  "recordings": [
+    {
+      "id": "1118-2",
+      "filament": "F1",
+      "acquired": "2025-11-18 17:26:19",
+      "box_dir": "half-frap-fix-1118-2",
+      "nobox_dir": "half-frap-fix-1118-2-nobox",
+      "n_frames": 21,
+      "timestamps_ms": {
+        "1": 0,
+        "2": 747,
+        "20": 4964
+      },
+      "profile_panel": "d",
+      "image_panel": "c"
+    },
+    {
+      "id": "1118-4",
+      "filament": "F3",
+      "acquired": "2025-11-18 17:57:52",
+      "box_dir": "Half-frap-fix-1118-4",
+      "nobox_dir": "Half-frap-fix-1118-4-nobox",
+      "n_frames": 33,
+      "timestamps_ms": {
+        "1": 0,
+        "2": 724,
+        "20": 4973
+      },
+      "endpoint_hints_rc": [
+        [
+          67,
+          97
+        ],
+        [
+          134,
+          135
+        ]
+      ],
+      "profile_panel": "b",
+      "image_panel": "a"
+    },
+    {
+      "id": "1107-1530",
+      "filament": "F5",
+      "batch": "2026-11-07",
+      "acquired": "2026-11-07 19:43:49 (UTC+8)",
+      "czi": "2026-11-07/Experiment-1530.czi",
+      "czi_channels": {
+        "c1": "EGFP",
+        "c2": "At647"
+      },
+      "n_frames": 9,
+      "frames": {
+        "pre": 1,
+        "post": 2,
+        "recovery": 7
+      },
+      "profile_panel": "f",
+      "image_panel": "e"
+    }
+  ],
+  "segmentation_sigma_px": 1.0,
+  "segmentation_threshold_mad": 6.0,
+  "path_step_px": 0.5,
+  "path_smoothing": 0.5,
+  "end_extension_px": 8,
+  "end_threshold_fraction": 0.5,
+  "band_half_width_px": 5,
+  "band_step_px": 0.5,
+  "profile_step_px": 1.0,
+  "background_inner_px": 8,
+  "background_outer_px": 15,
+  "drift_search_px": 3.0,
+  "drift_step_px": 0.25,
+  "template_step_um": 0.05
+}

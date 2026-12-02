@@ -1,0 +1,9 @@
+panel,condition,measurement,source,membrane_dir,protein_dir,minutes_per_frame,last_time_min,time_basis
+Fig4g,untreated,polygon,Fig4g/00_Fig4g_raw/representative,c2_membrane,c1_MreB,1,55,archived time axis
+FigS8a,untreated,polygon,FigS8/00_FigS8_raw/FigS8a,c1_membrane,c2_MreB,5,55,archived time axis
+FigS8b,untreated,polygon,FigS8/00_FigS8_raw/FigS8b,c2_membrane,c1_MreB,1,55,archived time axis
+FigS8c,untreated,translated_mask,Full-frap-positive,,,1,55,archived time axis
+FigS8d,untreated,long_filament,ROI2_long,,,1,55,assumed 1 min/frame; acquisition interval unverified
+EDFig5c,puromycin,translated_mask,puromysin-fullfrap-3,,,1,50,archived time axis
+EDFig5d,puromycin,translated_mask,puromysin-fullfrap-2,,,1,55,archived time axis
+EDFig5e,puromycin,translated_mask,puromysin-fullfrap-1,,,1,50,archived time axis

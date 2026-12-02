@@ -1,0 +1,28 @@
+{
+  "version": "6.0.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "scalebar",
+      "points": [
+        [
+          81.04138398914519,
+          103.76865671641791
+        ],
+        [
+          111.57055630936229,
+          109.06037991858888
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "ref-9.tif",
+  "imageData": null,
+  "imageHeight": 115,
+  "imageWidth": 115
+}
